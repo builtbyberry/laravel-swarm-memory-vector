@@ -29,21 +29,41 @@ function rejects(callable $callback, string $label): void
 }
 
 $root = readJson($argv[1] ?? __DIR__.'/../../composer.json');
-$candidate = ['name' => CORE, 'require' => ['laravel/ai' => AI_RANGE]];
+// Expected per-lane candidates, kept independent of coreCandidate() so a
+// mapping mistake in the guard fails a positive lane instead of passing.
+$expected = [
+    'adoption-minimum' => ['0.27.0', CANDIDATE_REF],
+    'adoption-current' => ['0.27.0', CANDIDATE_REF],
+    'adoption-028-minimum' => ['0.28.0', CANDIDATE_028_REF],
+    'adoption-028-current' => ['0.28.0', CANDIDATE_028_REF],
+    'adoption-029-minimum' => ['0.29.0', CANDIDATE_029_REF],
+    'adoption-029-current' => ['0.29.0', CANDIDATE_029_REF],
+];
+check(array_keys($expected) === LANES, 'Self-test lanes must match the guard lanes.');
+check(count(array_unique([CANDIDATE_REF, CANDIDATE_028_REF, CANDIDATE_029_REF])) === 3, 'Each core generation must pin a distinct candidate.');
+// The workflow fetches each candidate manifest by its own core_ref, kept
+// separately from these constants: both jobs must name exactly these pins.
+$workflow = file_get_contents(__DIR__.'/../workflows/tests.yml');
+check(preg_match_all('/core_ref=([a-f0-9]{40})\b/', $workflow, $refs) === 6, 'Expected three core_ref pins in each workflow job.');
+foreach ([CANDIDATE_REF, CANDIDATE_028_REF, CANDIDATE_029_REF] as $ref) {
+    check(count(array_keys($refs[1], $ref, true)) === 2, "Workflow core_ref pins must match the guard candidate {$ref}.");
+}
 $controls = 0;
 foreach (LANES as $lane) {
-    $core028 = str_contains($lane, '-028');
+    [$coreVersion, $coreRef] = $expected[$lane];
+    $core029 = str_contains($lane, '-029');
+    $candidate = ['name' => CORE, 'require' => ['laravel/ai' => AI_RANGE] + ($core029 ? ['illuminate/concurrency' => CORE_029_CONCURRENCY] : [])];
     $set = packages([
-        package(CORE, $core028 ? '0.28.0' : '0.27.0', $core028 ? CANDIDATE_028_REF : CANDIDATE_REF),
+        package(CORE, $coreVersion, $coreRef),
         package('laravel/ai', 'v1.0.0', AI_MINIMUM_REF),
-        package('laravel/framework', 'v13.16.0', str_repeat('b', 40)),
+        package('laravel/framework', $core029 ? 'v13.44.1' : 'v13.16.0', str_repeat('b', 40)),
     ]);
     $set[CORE]['require']['laravel/ai'] = AI_RANGE;
     verify($set, $set, $lane);
     $prepared = prepare($root, $lane, $candidate);
-    check($prepared['repositories'][0]['package']['source']['reference'] === ($core028 ? CANDIDATE_028_REF : CANDIDATE_REF), 'Candidate must be immutable.');
+    check($prepared['repositories'][0]['package']['source']['reference'] === $coreRef, 'Candidate must be immutable.');
     check($prepared['require']['laravel/ai'] === (str_ends_with($lane, '-minimum') ? '1.0.0' : AI_RANGE), 'Wrong AI lane pin.');
-    check($prepared['require'][CORE] === ($core028 ? '0.28.0' : '0.27.0'), 'Candidate must stay pinned.');
+    check($prepared['require'][CORE] === $coreVersion, 'Candidate must stay pinned.');
 
     // Mutate the Composer evidence shape, both independently and in agreement.
     foreach (array_keys($set) as $name) {
@@ -107,11 +127,26 @@ foreach (LANES as $lane) {
     $bad[CORE]['version'] = '0.26.3';
     rejects(fn () => verify($bad, $bad, $lane), 'unsupported core');
     $controls++;
-    if ($core028) {
+    if (str_contains($lane, '-028')) {
         $bad = $set;
         $bad[CORE] = array_replace($set[CORE], package(CORE, '0.27.0', CANDIDATE_REF));
         rejects(fn () => verify($bad, $bad, $lane), 'previous native core generation');
         $controls++;
+    }
+    if ($core029) {
+        $bad = $set;
+        $bad['laravel/framework'] = package('laravel/framework', 'v13.44.0', str_repeat('b', 40));
+        rejects(fn () => verify($bad, $bad, $lane), 'Laravel below the core 0.29 floor');
+        $staleCandidate = $candidate;
+        $staleCandidate['require']['illuminate/concurrency'] = '^13.0';
+        rejects(fn () => prepare($root, $lane, $staleCandidate), 'core 0.29 candidate without its Laravel floor');
+        $controls += 2;
+        foreach ([['0.28.0', CANDIDATE_028_REF], ['0.27.0', CANDIDATE_REF]] as [$previousVersion, $previousRef]) {
+            $bad = $set;
+            $bad[CORE] = array_replace($set[CORE], package(CORE, $previousVersion, $previousRef));
+            rejects(fn () => verify($bad, $bad, $lane), 'previous native core generation');
+            $controls++;
+        }
     }
     $bad = $set;
     $bad[CORE]['require']['laravel/ai'] = '^0.99';
@@ -136,6 +171,7 @@ rejects(fn () => prepare($root, 'adoption-current', ['name' => 'example/fork', '
 rejects(fn () => prepare($root, 'adoption-current', ['name' => CORE, 'require' => ['laravel/ai' => '^0.10']]), 'wrong manifest contract');
 $badRoot = $root;
 $badRoot['require'][CORE] = '^0.26';
+$candidate = ['name' => CORE, 'require' => ['laravel/ai' => AI_RANGE]];
 rejects(fn () => prepare($badRoot, 'adoption-current', $candidate), 'wrong production core range');
 rejects(fn () => verify([], [], 'unknown'), 'unknown lane');
 $badRoot = $root;
