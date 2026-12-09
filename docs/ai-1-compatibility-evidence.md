@@ -175,3 +175,41 @@ change. The production `composer.json` core constraint is `^0.27 || ^0.28`.
   `composer analyse`, and the 47-test scan suite pass against published core 0.27.0
   / AI 1.0.1; the core-0.28 install proof is the `adoption-028` CI lanes. Final-head
   hosted runs and independent review remain required before merge.
+
+## v0.4.0 core 0.29 addendum
+
+Companion v0.4.0 admits core `^0.29` alongside `^0.27` and `^0.28` on the same
+Laravel AI 1.x line. This is an additive dependency-compatibility change: no
+production runtime, migration, configuration, public reader signature, or embedder
+change. The production `composer.json` core constraint is `^0.27 || ^0.28 || ^0.29`.
+
+- Core 0.29 candidate: `d191246eef3793854ec0612190877b4cd1fdab27`
+  (release/v0.29.0 HEAD). CI-only package metadata assigns 0.29.0 to that exact
+  official source/archive. Its `require` block differs from the 0.28 candidate in
+  one line: `illuminate/concurrency` moves from `^13.0` to `^13.44.1`, so the
+  minimum lane resolves Laravel 13.44.1 (observed locally, below).
+- The core symbols this package uses (`MemoryStore`, `SwarmMemory`,
+  `DatabaseMemoryStore`, `RedactingMemoryStore`, `AgentVisibleMemoryView`,
+  `MemoryEntry`, `MemoryScope`, the capture and propagation policies,
+  `ActiveRunContext`, `RunContext`, `SwarmCapture`, `Recall`) change only
+  additively between core v0.28.1 and the candidate: `ActiveRunContext::exit()`
+  gains an optional run id, and `ActiveRunContext`, `ActiveRunRecord` and
+  `SwarmCapture` gain new members. The durable outbox and store signature changes
+  in core 0.29 are outside this package.
+- CI adds two `adoption-029` lanes to each job: PHP 8.4/8.5 scan (four) and PHP 8.4
+  real PostgreSQL17/pgvector (two), for eighteen meaningful lanes overall. The
+  dependency guard self-test now covers six positive lane models and 426 negative
+  controls, including discriminating controls that reject a v0.28 or v0.27 core
+  on the v0.29 lane. On the v0.29 lanes the guard also requires the candidate
+  manifest to carry core's `illuminate/concurrency ^13.44.1` floor and the
+  installed Laravel to be 13.44.1 or newer. The self-test keeps its own
+  lane-to-candidate table, independent of the guard's mapping, and checks that
+  the workflow's `core_ref` pins in both jobs match the guard's candidate
+  constants.
+- Local validation on the companion branch (PHP 8.5, sqlite scan): the
+  `adoption-029-current` lane (core 0.29.0 candidate, AI 1.6.0, Laravel 13.46.0)
+  passes the guard self-test, `verify`, the 47-test suite, `composer analyse` and
+  `composer lint`; the `adoption-029-minimum` lane (AI 1.0.0, Laravel 13.44.1)
+  passes the guard self-test, `verify` and the 47-test suite. The real-pgvector
+  lanes are proven by CI only. Final-head hosted runs and independent review
+  remain required before merge.

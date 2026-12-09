@@ -9,16 +9,33 @@ use Composer\Semver\Semver;
 const CORE = 'builtbyberry/laravel-swarm';
 const CANDIDATE_REF = '48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b';
 const CANDIDATE_028_REF = '269f749102f8d4c525c12e5486c3f57893d78d6b';
+const CANDIDATE_029_REF = 'd191246eef3793854ec0612190877b4cd1fdab27';
 const AI_MINIMUM_REF = '101c7ea33cd8569d82570f753fbf38e48b7d3d95';
-const CORE_RANGE = '^0.27 || ^0.28';
+const CORE_RANGE = '^0.27 || ^0.28 || ^0.29';
 const AI_RANGE = '^1.0';
-const LANES = ['adoption-minimum', 'adoption-current', 'adoption-028-minimum', 'adoption-028-current'];
+const CORE_029_CONCURRENCY = '^13.44.1';
+const CORE_029_FRAMEWORK_FLOOR = '13.44.1';
+const LANES = ['adoption-minimum', 'adoption-current', 'adoption-028-minimum', 'adoption-028-current', 'adoption-029-minimum', 'adoption-029-current'];
 
 function check(bool $condition, string $message): void
 {
     if (! $condition) {
         throw new \RuntimeException($message);
     }
+}
+
+/**
+ * The pinned core candidate a lane installs, as [synthetic version, immutable ref].
+ *
+ * @return array{0: string, 1: string}
+ */
+function coreCandidate(string $lane): array
+{
+    return match (true) {
+        str_contains($lane, '-029') => ['0.29.0', CANDIDATE_029_REF],
+        str_contains($lane, '-028') => ['0.28.0', CANDIDATE_028_REF],
+        default => ['0.27.0', CANDIDATE_REF],
+    };
 }
 
 function readJson(string $path): array
@@ -37,9 +54,10 @@ function prepare(array $root, string $lane, ?array $candidate): array
     }
     check(($candidate['name'] ?? null) === CORE, 'Expected the official core candidate manifest.');
     check(($candidate['require']['laravel/ai'] ?? null) === AI_RANGE, 'Unexpected candidate AI contract.');
-    $core028 = str_contains($lane, '-028');
-    $candidateVersion = $core028 ? '0.28.0' : '0.27.0';
-    $candidateRef = $core028 ? CANDIDATE_028_REF : CANDIDATE_REF;
+    if (str_contains($lane, '-029')) {
+        check(($candidate['require']['illuminate/concurrency'] ?? null) === CORE_029_CONCURRENCY, 'Unexpected core 0.29 candidate Laravel floor.');
+    }
+    [$candidateVersion, $candidateRef] = coreCandidate($lane);
     // This synthetic version is CI-only: the source and archive are immutable.
     $candidate['version'] = $candidateVersion;
     $candidate['source'] = ['type' => 'git', 'url' => 'https://github.com/builtbyberry/laravel-swarm.git', 'reference' => $candidateRef];
@@ -78,9 +96,9 @@ function verify(array $locked, array $installed, string $lane): array
             && ($actual['dist']['reference'] ?? null) === $ref
             && ($actual['dist']['url'] ?? null) === "https://api.github.com/repos/{$repository}/zipball/{$ref}", "{$name}: expected matching official archive.");
         if ($name === CORE) {
-            $core028 = str_contains($lane, '-028');
-            check($version === ($core028 ? '0.28.0' : '0.27.0'), 'Wrong core version for lane.');
-            check($ref === ($core028 ? CANDIDATE_028_REF : CANDIDATE_REF), 'Wrong core source for lane.');
+            [$laneVersion, $laneRef] = coreCandidate($lane);
+            check($version === $laneVersion, 'Wrong core version for lane.');
+            check($ref === $laneRef, 'Wrong core source for lane.');
         } elseif ($name === 'laravel/ai') {
             check(Semver::satisfies($version, AI_RANGE), 'Expected official stable AI ^1.0.');
             if (str_ends_with($lane, '-minimum')) {
@@ -88,6 +106,9 @@ function verify(array $locked, array $installed, string $lane): array
             }
         } elseif ($name === 'laravel/framework') {
             check(str_starts_with($version, '13.'), 'Expected Laravel 13.');
+            if (str_contains($lane, '-029')) {
+                check(version_compare($version, CORE_029_FRAMEWORK_FLOOR, '>='), 'Expected Laravel at or above the core 0.29 floor.');
+            }
         }
         $evidence[] = "{$name} {$actual['version']} {$ref}";
     }
