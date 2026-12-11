@@ -56,7 +56,7 @@ foreach (LANES as $lane) {
     $set = packages([
         package(CORE, $coreVersion, $coreRef),
         package('laravel/ai', 'v1.0.0', AI_MINIMUM_REF),
-        package('laravel/framework', $core029 ? 'v13.44.1' : 'v13.16.0', str_repeat('b', 40)),
+        package('laravel/framework', $core029 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
     ]);
     $set[CORE]['require']['laravel/ai'] = AI_RANGE;
     verify($set, $set, $lane);
@@ -135,7 +135,7 @@ foreach (LANES as $lane) {
     }
     if ($core029) {
         $bad = $set;
-        $bad['laravel/framework'] = package('laravel/framework', 'v13.44.0', str_repeat('b', 40));
+        $bad['laravel/framework'] = package('laravel/framework', 'v13.45.0', str_repeat('b', 40));
         rejects(fn () => verify($bad, $bad, $lane), 'Laravel below the core 0.29 floor');
         $staleCandidate = $candidate;
         $staleCandidate['require']['illuminate/concurrency'] = '^13.0';
