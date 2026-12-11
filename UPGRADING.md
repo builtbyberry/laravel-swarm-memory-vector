@@ -1,5 +1,14 @@
 # Upgrading
 
+## 0.3.0 to 0.4.0
+
+Version 0.4.0 admits `builtbyberry/laravel-swarm:^0.29` alongside the existing
+`^0.27` and `^0.28`, on the same `laravel/ai:^1.0` line. This is additive: there
+is no dependency break, migration, configuration key, or public reader-signature
+change in this package. Core 0.29 requires Laravel 13.46.0 or newer and ships its
+own migrations; follow core's own upgrade guide for application changes. No
+action is required to stay on core 0.27 or 0.28.
+
 ## 0.2.0 to 0.3.0
 
 Version 0.3.0 admits `builtbyberry/laravel-swarm:^0.28` alongside the existing

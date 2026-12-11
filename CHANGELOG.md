@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.4.0 - unreleased
+
+Compatibility with Laravel Swarm v0.29.0.
+
+### Added
+
+- PHP 8.4/8.5 scan and PHP 8.4 real-pgvector `adoption-029` minimum/current compatibility lanes pinning the core v0.29 candidate `4bb1dc3` on the same Laravel AI 1.x line, alongside the v0.27 and v0.28 lanes. Adds discriminating controls that reject a v0.28 or v0.27 core on the v0.29 lane, and a Laravel 13.46.0 floor check on the v0.29 lanes (candidate manifest and installed framework).
+
+### Changed
+
+- Admit core `^0.29` alongside `^0.27` and `^0.28` (`^0.27 || ^0.28 || ^0.29`). No dependency break, migration, configuration, or public reader-signature change. Core 0.29 raises its own Laravel floor to 13.46.0; that applies only to applications that choose core 0.29.
+
 ## v0.3.0 - 2026-10-06
 
 Compatibility with Laravel Swarm v0.28.0 (native Laravel AI feature access).
