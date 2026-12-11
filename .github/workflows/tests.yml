@@ -53,7 +53,7 @@ jobs:
           if [[ '${{ matrix.dependencies }}' == adoption-028-* ]]; then
             core_ref=269f749102f8d4c525c12e5486c3f57893d78d6b
           elif [[ '${{ matrix.dependencies }}' == adoption-029-* ]]; then
-            core_ref=d191246eef3793854ec0612190877b4cd1fdab27
+            core_ref=4bb1dc38ea39ce1f78a56220e4693359613fe281
           fi
           curl --fail --silent --show-error --location \
             "https://raw.githubusercontent.com/builtbyberry/laravel-swarm/$core_ref/composer.json" \
@@ -151,7 +151,7 @@ jobs:
           if [[ '${{ matrix.dependencies }}' == adoption-028-* ]]; then
             core_ref=269f749102f8d4c525c12e5486c3f57893d78d6b
           elif [[ '${{ matrix.dependencies }}' == adoption-029-* ]]; then
-            core_ref=d191246eef3793854ec0612190877b4cd1fdab27
+            core_ref=4bb1dc38ea39ce1f78a56220e4693359613fe281
           fi
           curl --fail --silent --show-error --location \
             "https://raw.githubusercontent.com/builtbyberry/laravel-swarm/$core_ref/composer.json" \
