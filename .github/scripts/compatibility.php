@@ -9,7 +9,7 @@ use Composer\Semver\Semver;
 const CORE = 'builtbyberry/laravel-swarm';
 const CANDIDATE_REF = '48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b';
 const CANDIDATE_028_REF = '269f749102f8d4c525c12e5486c3f57893d78d6b';
-const CANDIDATE_029_REF = 'd191246eef3793854ec0612190877b4cd1fdab27';
+const CANDIDATE_029_REF = '22d76f33e70f84c5fbf6b43da967358b02bb62a8';
 const AI_MINIMUM_REF = '101c7ea33cd8569d82570f753fbf38e48b7d3d95';
 const CORE_RANGE = '^0.27 || ^0.28 || ^0.29';
 const AI_RANGE = '^1.0';

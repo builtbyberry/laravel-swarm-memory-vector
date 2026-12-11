@@ -6,7 +6,7 @@ Compatibility with Laravel Swarm v0.29.0.
 
 ### Added
 
-- PHP 8.4/8.5 scan and PHP 8.4 real-pgvector `adoption-029` minimum/current compatibility lanes pinning the core v0.29 candidate `d191246` on the same Laravel AI 1.x line, alongside the v0.27 and v0.28 lanes. Adds discriminating controls that reject a v0.28 or v0.27 core on the v0.29 lane, and a Laravel 13.44.1 floor check on the v0.29 lanes (candidate manifest and installed framework).
+- PHP 8.4/8.5 scan and PHP 8.4 real-pgvector `adoption-029` minimum/current compatibility lanes pinning the core v0.29 candidate `22d76f3` on the same Laravel AI 1.x line, alongside the v0.27 and v0.28 lanes. Adds discriminating controls that reject a v0.28 or v0.27 core on the v0.29 lane, and a Laravel 13.44.1 floor check on the v0.29 lanes (candidate manifest and installed framework).
 
 ### Changed
 

@@ -183,7 +183,7 @@ Laravel AI 1.x line. This is an additive dependency-compatibility change: no
 production runtime, migration, configuration, public reader signature, or embedder
 change. The production `composer.json` core constraint is `^0.27 || ^0.28 || ^0.29`.
 
-- Core 0.29 candidate: `d191246eef3793854ec0612190877b4cd1fdab27`
+- Core 0.29 candidate: `22d76f33e70f84c5fbf6b43da967358b02bb62a8`
   (release/v0.29.0 HEAD). CI-only package metadata assigns 0.29.0 to that exact
   official source/archive. Its `require` block differs from the 0.28 candidate in
   one line: `illuminate/concurrency` moves from `^13.0` to `^13.44.1`, so the
