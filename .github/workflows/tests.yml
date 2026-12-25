@@ -27,6 +27,8 @@ jobs:
           - adoption-028-current
           - adoption-029-minimum
           - adoption-029-current
+          - published-0.30-minimum
+          - published-0.30-current
 
     steps:
       - name: Checkout code
@@ -43,6 +45,10 @@ jobs:
 
       - name: Preserve original manifest for guard tests
         run: cp composer.json "$RUNNER_TEMP/vector-composer.json"
+
+      - name: Prepare published core 0.30
+        if: startsWith(matrix.dependencies, 'published-')
+        run: php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}'
 
       # This manifest and archive are pinned candidate inputs, not a published tag.
       - name: Prepare pinned core candidate
@@ -61,11 +67,11 @@ jobs:
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
 
       - name: Install current stable dependencies
-        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'adoption-028-current' || matrix.dependencies == 'adoption-029-current'
+        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'adoption-028-current' || matrix.dependencies == 'adoption-029-current' || matrix.dependencies == 'published-0.30-current'
         run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
 
       - name: Install lowest dependencies
-        if: matrix.dependencies == 'adoption-minimum' || matrix.dependencies == 'adoption-028-minimum' || matrix.dependencies == 'adoption-029-minimum'
+        if: matrix.dependencies == 'adoption-minimum' || matrix.dependencies == 'adoption-028-minimum' || matrix.dependencies == 'adoption-029-minimum' || matrix.dependencies == 'published-0.30-minimum'
         run: composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-progress
 
       - name: Test dependency evidence guards
@@ -78,13 +84,13 @@ jobs:
         run: composer test -- --fail-on-skipped --fail-on-incomplete --fail-on-risky
 
       - name: Execute static analysis
-        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'adoption-028-current' || matrix.dependencies == 'adoption-029-current'
+        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'adoption-028-current' || matrix.dependencies == 'adoption-029-current' || matrix.dependencies == 'published-0.30-current'
         run: |
           vendor/bin/phpstan clear-result-cache
           composer analyse
 
       - name: Execute code style check
-        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'adoption-028-current' || matrix.dependencies == 'adoption-029-current'
+        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'adoption-028-current' || matrix.dependencies == 'adoption-029-current' || matrix.dependencies == 'published-0.30-current'
         run: composer lint
 
   pgvector:
@@ -101,6 +107,8 @@ jobs:
           - adoption-028-current
           - adoption-029-minimum
           - adoption-029-current
+          - published-0.30-minimum
+          - published-0.30-current
 
     services:
       postgres:
@@ -142,6 +150,10 @@ jobs:
       - name: Preserve original manifest for guard tests
         run: cp composer.json "$RUNNER_TEMP/vector-composer.json"
 
+      - name: Prepare published core 0.30
+        if: startsWith(matrix.dependencies, 'published-')
+        run: php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}'
+
       # This manifest and archive are pinned candidate inputs, not a published tag.
       - name: Prepare pinned core candidate
         if: startsWith(matrix.dependencies, 'adoption-')
@@ -159,11 +171,11 @@ jobs:
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
 
       - name: Install current stable dependencies
-        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'adoption-028-current' || matrix.dependencies == 'adoption-029-current'
+        if: matrix.dependencies == 'adoption-current' || matrix.dependencies == 'adoption-028-current' || matrix.dependencies == 'adoption-029-current' || matrix.dependencies == 'published-0.30-current'
         run: composer update --prefer-stable --prefer-dist --no-interaction --no-progress
 
       - name: Install lowest dependencies
-        if: matrix.dependencies == 'adoption-minimum' || matrix.dependencies == 'adoption-028-minimum' || matrix.dependencies == 'adoption-029-minimum'
+        if: matrix.dependencies == 'adoption-minimum' || matrix.dependencies == 'adoption-028-minimum' || matrix.dependencies == 'adoption-029-minimum' || matrix.dependencies == 'published-0.30-minimum'
         run: composer update --prefer-lowest --prefer-stable --prefer-dist --no-interaction --no-progress
 
       - name: Test dependency evidence guards
