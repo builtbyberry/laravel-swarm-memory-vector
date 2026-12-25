@@ -212,3 +212,21 @@ change. The production `composer.json` core constraint is `^0.27 || ^0.28 || ^0.
   passed the guard self-test, `verify` and the 47-test suite. The real-pgvector
   lanes are proven by CI only. Final-head hosted runs and independent review
   remain required before merge.
+
+## v0.5.0 core 0.30 addendum
+
+Companion v0.5.0 admits core `^0.30` alongside `^0.27`, `^0.28` and `^0.29`. There is no
+production runtime, migration, configuration or public signature change. Core 0.30
+requires `laravel/ai ^1.3.0`; this package's own `^1.0` range is unchanged.
+
+- The two `published-0.30` lanes install the published core v0.30.0
+  (`5016a82c6f86f6c3df8f0401114b952e5d2d721a`) from Packagist, with no injected package
+  metadata. Each runs on PHP 8.4/8.5 scan (four) and PHP 8.4 real PostgreSQL 17/pgvector
+  (two), for twenty-four lanes overall.
+- The dependency guard self-test covers eight positive lane models and 570 negative
+  controls, including ones that reject core v0.29, `laravel/ai` 1.2.3 and Laravel 13.45.0
+  on the 0.30 lanes.
+- Local validation (PHP 8.5, sqlite scan): `published-0.30-minimum` (AI 1.3.0, Laravel
+  13.46.0) and `published-0.30-current` (AI 1.7.0, Laravel 13.49.0) passed `verify` and
+  the 47-test suite; the current lane also passed `composer analyse` and `composer lint`.
+  The real-pgvector lanes run in CI only.
