@@ -38,6 +38,8 @@ $expected = [
     'adoption-028-current' => ['0.28.0', CANDIDATE_028_REF],
     'adoption-029-minimum' => ['0.29.0', CANDIDATE_029_REF],
     'adoption-029-current' => ['0.29.0', CANDIDATE_029_REF],
+    'published-0.30-minimum' => ['0.30.0', PUBLISHED_030_REF],
+    'published-0.30-current' => ['0.30.0', PUBLISHED_030_REF],
 ];
 check(array_keys($expected) === LANES, 'Self-test lanes must match the guard lanes.');
 check(count(array_unique([CANDIDATE_REF, CANDIDATE_028_REF, CANDIDATE_029_REF])) === 3, 'Each core generation must pin a distinct candidate.');
@@ -52,17 +54,20 @@ $controls = 0;
 foreach (LANES as $lane) {
     [$coreVersion, $coreRef] = $expected[$lane];
     $core029 = str_contains($lane, '-029');
+    $core030 = str_starts_with($lane, 'published-0.30-');
+    $aiConstraint = $core030 ? '^1.3.0' : AI_RANGE;
+    $aiMinimum = $core030 ? '1.3.0' : '1.0.0';
     $candidate = ['name' => CORE, 'require' => ['laravel/ai' => AI_RANGE] + ($core029 ? ['illuminate/concurrency' => CORE_029_CONCURRENCY] : [])];
     $set = packages([
         package(CORE, $coreVersion, $coreRef),
-        package('laravel/ai', 'v1.0.0', AI_MINIMUM_REF),
-        package('laravel/framework', $core029 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
+        package('laravel/ai', 'v'.$aiMinimum, $core030 ? PUBLISHED_030_AI_MINIMUM_REF : AI_MINIMUM_REF),
+        package('laravel/framework', $core029 || $core030 ? 'v13.46.0' : 'v13.16.0', str_repeat('b', 40)),
     ]);
-    $set[CORE]['require']['laravel/ai'] = AI_RANGE;
+    $set[CORE]['require']['laravel/ai'] = $aiConstraint;
     verify($set, $set, $lane);
     $prepared = prepare($root, $lane, $candidate);
-    check($prepared['repositories'][0]['package']['source']['reference'] === $coreRef, 'Candidate must be immutable.');
-    check($prepared['require']['laravel/ai'] === (str_ends_with($lane, '-minimum') ? '1.0.0' : AI_RANGE), 'Wrong AI lane pin.');
+    check($core030 ? ! isset($prepared['repositories']) : $prepared['repositories'][0]['package']['source']['reference'] === $coreRef, 'Candidate must be immutable.');
+    check($prepared['require']['laravel/ai'] === (str_ends_with($lane, '-minimum') ? $aiMinimum : $aiConstraint), 'Wrong AI lane pin.');
     check($prepared['require'][CORE] === $coreVersion, 'Candidate must stay pinned.');
 
     // Mutate the Composer evidence shape, both independently and in agreement.
@@ -148,13 +153,28 @@ foreach (LANES as $lane) {
             $controls++;
         }
     }
+    if ($core030) {
+        $bad = $set;
+        $bad[CORE] = array_replace($set[CORE], package(CORE, '0.29.0', CANDIDATE_029_REF));
+        rejects(fn () => verify($bad, $bad, $lane), 'previous core generation');
+        $bad = $set;
+        $bad['laravel/ai']['version'] = 'v1.2.3';
+        rejects(fn () => verify($bad, $bad, $lane), 'AI below the core 0.30 minimum');
+        $bad = $set;
+        $bad[CORE]['require']['laravel/ai'] = '^1.0';
+        rejects(fn () => verify($bad, $bad, $lane), 'stale core AI contract');
+        $bad = $set;
+        $bad['laravel/framework'] = package('laravel/framework', 'v13.45.0', str_repeat('b', 40));
+        rejects(fn () => verify($bad, $bad, $lane), 'Laravel below the core 0.30 floor');
+        $controls += 4;
+    }
     $bad = $set;
     $bad[CORE]['require']['laravel/ai'] = '^0.99';
     rejects(fn () => verify($bad, $bad, $lane), 'unsatisfied actual core AI contract');
     rejects(fn () => verify($set, $bad, $lane), 'lock/install contract mismatch');
     $controls += 2;
     $differentInstalled = $set;
-    $differentInstalled['laravel/framework'] = package('laravel/framework', 'v13.17.0', str_repeat('e', 40));
+    $differentInstalled['laravel/framework'] = package('laravel/framework', $core029 || $core030 ? 'v13.46.1' : 'v13.17.0', str_repeat('e', 40));
     rejects(fn () => verify($set, $differentInstalled, $lane), 'valid installed package differs from lock');
     $controls++;
     foreach ([CORE, 'laravel/ai'] as $name) {

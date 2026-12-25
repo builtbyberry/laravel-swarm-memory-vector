@@ -1,5 +1,14 @@
 # Upgrading
 
+## 0.4.0 to 0.5.0
+
+Version 0.5.0 admits `builtbyberry/laravel-swarm:^0.30` alongside the existing
+`^0.27`, `^0.28` and `^0.29`. Core 0.30 requires `laravel/ai` 1.3.0 or later and
+Laravel 13.46.0 or later, and has a migration: follow core's "Upgrading to
+v0.30.0" section, including its order of the upgrade. Update core and this
+package in the same `composer update`. There is no migration, configuration key,
+or public reader-signature change in this package.
+
 ## 0.3.0 to 0.4.0
 
 Version 0.4.0 admits `builtbyberry/laravel-swarm:^0.29` alongside the existing

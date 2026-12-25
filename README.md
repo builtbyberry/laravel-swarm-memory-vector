@@ -7,8 +7,8 @@ Vector-backed semantic recall for [Laravel Swarm](https://github.com/builtbyberr
 ## Requirements
 
 - PHP 8.4+
-- [`builtbyberry/laravel-swarm`](https://github.com/builtbyberry/laravel-swarm) ^0.27 || ^0.28 || ^0.29
-- [`laravel/ai`](https://github.com/laravel/ai) ^1.0 (for embeddings)
+- [`builtbyberry/laravel-swarm`](https://github.com/builtbyberry/laravel-swarm) ^0.27 || ^0.28 || ^0.29 || ^0.30
+- [`laravel/ai`](https://github.com/laravel/ai) ^1.0 (for embeddings; core 0.30 requires ^1.3.0)
 - For the native `pgvector` driver: a PostgreSQL connection with the `vector` extension available
 
 Version 0.2.0 adopts Laravel AI 1.x and core 0.27. Applications on older core/AI
