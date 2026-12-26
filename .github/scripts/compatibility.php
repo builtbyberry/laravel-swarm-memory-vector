@@ -10,7 +10,7 @@ const CORE = 'builtbyberry/laravel-swarm';
 const CANDIDATE_REF = '48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b';
 const CANDIDATE_028_REF = '269f749102f8d4c525c12e5486c3f57893d78d6b';
 const CANDIDATE_029_REF = '4bb1dc38ea39ce1f78a56220e4693359613fe281';
-// The minimum lanes pin the lowest AI releases Composer still installs. Security
+// The minimum lanes pin the lowest AI releases Composer still resolves to. Security
 // advisories block 1.0.0 through 1.2.3.
 const AI_MINIMUM_REF = '6837b4c557f67e04e8a13d882fe7724032278c27';
 // Published core v0.30.0 and the lowest official AI release it accepts.

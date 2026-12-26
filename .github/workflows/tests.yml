@@ -61,7 +61,7 @@ jobs:
           elif [[ '${{ matrix.dependencies }}' == adoption-029-* ]]; then
             core_ref=4bb1dc38ea39ce1f78a56220e4693359613fe281
           fi
-          curl --fail --silent --show-error --location --retry 5 \
+          curl --fail --silent --show-error --location --retry 8 \
             "https://raw.githubusercontent.com/builtbyberry/laravel-swarm/$core_ref/composer.json" \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"
@@ -165,7 +165,7 @@ jobs:
           elif [[ '${{ matrix.dependencies }}' == adoption-029-* ]]; then
             core_ref=4bb1dc38ea39ce1f78a56220e4693359613fe281
           fi
-          curl --fail --silent --show-error --location --retry 5 \
+          curl --fail --silent --show-error --location --retry 8 \
             "https://raw.githubusercontent.com/builtbyberry/laravel-swarm/$core_ref/composer.json" \
             --output "$RUNNER_TEMP/core-candidate.json"
           php .github/scripts/compatibility.php prepare '${{ matrix.dependencies }}' "$RUNNER_TEMP/core-candidate.json"

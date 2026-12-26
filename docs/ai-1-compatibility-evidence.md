@@ -233,9 +233,10 @@ requires `laravel/ai ^1.3.0`; this package's own `^1.0` range is unchanged.
 
 ## Minimum AI pin after v0.5.0
 
-Composer no longer installs `laravel/ai` 0.11.2 and earlier, or 1.0.0 through 1.2.3, by default because of security advisories.
+By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through
+1.2.3, because of security advisories.
 The three `adoption` minimum lanes moved from AI 1.0.0 to 1.3.0, the lowest 1.x release it
-installs. The package's own `^1.0` range is unchanged. The results above are the earlier
+still resolves to. The package's own `^1.0` range is unchanged. The results above are the earlier
 runs and were not repeated.
 
 On PHP 8.5 (sqlite scan) the core 0.27, 0.28 and 0.29 minimum lanes passed `verify` and the
