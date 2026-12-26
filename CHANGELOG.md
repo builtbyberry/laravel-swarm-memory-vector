@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through 1.2.3, because of security advisories. The compatibility lanes now use the lowest releases it still resolves to: `laravel/ai` 1.3.0 in every minimum lane.
+
+No runtime, schema, configuration or dependency range change in this package.
+
 ## v0.5.0 - 2026-12-25
 
 Compatibility with Laravel Swarm v0.30.0.

@@ -56,7 +56,7 @@ foreach (LANES as $lane) {
     $core029 = str_contains($lane, '-029');
     $core030 = str_starts_with($lane, 'published-0.30-');
     $aiConstraint = $core030 ? '^1.3.0' : AI_RANGE;
-    $aiMinimum = $core030 ? '1.3.0' : '1.0.0';
+    $aiMinimum = '1.3.0';
     $candidate = ['name' => CORE, 'require' => ['laravel/ai' => AI_RANGE] + ($core029 ? ['illuminate/concurrency' => CORE_029_CONCURRENCY] : [])];
     $set = packages([
         package(CORE, $coreVersion, $coreRef),
@@ -119,6 +119,12 @@ foreach (LANES as $lane) {
         $bad = $set;
         $bad['laravel/ai']['version'] = $unsupportedAi;
         rejects(fn () => verify($bad, $bad, $lane), 'unsupported AI');
+        $controls++;
+    }
+    if (str_ends_with($lane, '-minimum')) {
+        $bad = $set;
+        $bad['laravel/ai']['version'] = 'v1.0.0';
+        rejects(fn () => verify($bad, $bad, $lane), 'AI minimum blocked by a security advisory');
         $controls++;
     }
     if (str_ends_with($lane, '-current')) {

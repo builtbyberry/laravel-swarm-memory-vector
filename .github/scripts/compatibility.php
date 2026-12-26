@@ -10,7 +10,9 @@ const CORE = 'builtbyberry/laravel-swarm';
 const CANDIDATE_REF = '48ad4ef690363ca40ba7d3bd50e63e7fbe76ba4b';
 const CANDIDATE_028_REF = '269f749102f8d4c525c12e5486c3f57893d78d6b';
 const CANDIDATE_029_REF = '4bb1dc38ea39ce1f78a56220e4693359613fe281';
-const AI_MINIMUM_REF = '101c7ea33cd8569d82570f753fbf38e48b7d3d95';
+// The minimum lanes pin the lowest AI releases Composer still resolves to. Security
+// advisories block 1.0.0 through 1.2.3.
+const AI_MINIMUM_REF = '6837b4c557f67e04e8a13d882fe7724032278c27';
 // Published core v0.30.0 and the lowest official AI release it accepts.
 const PUBLISHED_030_REF = '5016a82c6f86f6c3df8f0401114b952e5d2d721a';
 const PUBLISHED_030_AI_MINIMUM_REF = '6837b4c557f67e04e8a13d882fe7724032278c27';
@@ -76,7 +78,7 @@ function prepare(array $root, string $lane, ?array $candidate): array
     unset($candidate['require-dev'], $candidate['scripts'], $candidate['repositories']);
     $root['repositories'] = [['type' => 'package', 'package' => $candidate]];
     $root['require'][CORE] = $candidateVersion;
-    $root['require']['laravel/ai'] = str_ends_with($lane, '-minimum') ? '1.0.0' : AI_RANGE;
+    $root['require']['laravel/ai'] = str_ends_with($lane, '-minimum') ? '1.3.0' : AI_RANGE;
 
     return $root;
 }
@@ -116,7 +118,7 @@ function verify(array $locked, array $installed, string $lane): array
             if ($lane === 'published-0.30-minimum') {
                 check($version === '1.3.0' && $ref === PUBLISHED_030_AI_MINIMUM_REF, 'Expected exact official AI minimum for core 0.30.');
             } elseif (str_ends_with($lane, '-minimum')) {
-                check($version === '1.0.0' && $ref === AI_MINIMUM_REF, 'Expected exact official AI minimum.');
+                check($version === '1.3.0' && $ref === AI_MINIMUM_REF, 'Expected exact official AI minimum.');
             }
         } elseif ($name === 'laravel/framework') {
             check(str_starts_with($version, '13.'), 'Expected Laravel 13.');

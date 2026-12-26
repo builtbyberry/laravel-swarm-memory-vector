@@ -230,3 +230,15 @@ requires `laravel/ai ^1.3.0`; this package's own `^1.0` range is unchanged.
   13.46.0) and `published-0.30-current` (AI 1.7.0, Laravel 13.49.0) passed `verify` and
   the 47-test suite; the current lane also passed `composer analyse` and `composer lint`.
   The real-pgvector lanes run in CI only.
+
+## Minimum AI pin after v0.5.0
+
+By default, Composer no longer resolves to `laravel/ai` 0.11.2 and earlier, or 1.0.0 through
+1.2.3, because of security advisories.
+The three `adoption` minimum lanes moved from AI 1.0.0 to 1.3.0, the lowest 1.x release it
+still resolves to. The package's own `^1.0` range is unchanged. The results above are the earlier
+runs and were not repeated.
+
+On PHP 8.5 (sqlite scan) the core 0.27, 0.28 and 0.29 minimum lanes passed `verify` and the
+47-test suite with AI 1.3.0 and Laravel 13.46.0. The guard self-test covers eight positive
+lane models and 574 negative controls. The real-pgvector lanes run in CI only.
